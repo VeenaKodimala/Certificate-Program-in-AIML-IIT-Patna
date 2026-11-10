@@ -51,3 +51,56 @@
 2026-10-24 19:14:06,499 | DEBUG | vector_store | vector_store.py:187 | Total chunks: 1205
 2026-10-24 19:14:06,500 | INFO | vector_store | vector_store.py:191 | Total chunks: 1205, len(results): 2
 2026-10-24 19:14:06,500 | INFO | __main__ | test_log_splitting.py:20 | Results: {'D:\\Veena\\Certificate Program in AI and ML\\Certificate-Program-in-AIML-IIT-Patna\\ML Projects\\log-analysis-rag\\resources\\log_files\\of_server\\APIDebug.log': 382, 'D:\\Veena\\Certificate Program in AI and ML\\Certificate-Program-in-AIML-IIT-Patna\\ML Projects\\log-analysis-rag\\resources\\log_files\\of_server\\Error.log': 823}
+2026-11-05 22:46:56,250 | DEBUG | lexical_store | lexical_store.py:9 | DATABASE_PATH: D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag/log_DB_store/sqlit3LogDB.db
+2026-11-05 22:46:57,086 | INFO | vector_store | vector_store.py:20 | Chroma persistent client initialised
+2026-11-05 22:47:43,888 | WARNING | huggingface_hub.utils._http | _http.py:993 | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-05 22:47:49,478 | INFO | vector_store | vector_store.py:24 | Embedding function loaded: BAAI/bge-m3
+2026-11-05 22:47:49,494 | INFO | vector_store | vector_store.py:28 | Collection ready: LogsRepo
+2026-11-05 22:47:49,495 | INFO | __main__ | test_log_splitting.py:18 | Running test_index_logFiles
+2026-11-05 22:47:49,495 | DEBUG | vector_store | vector_store.py:155 | Path(__file__).resolve().parent: D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag
+2026-11-05 22:47:49,495 | DEBUG | vector_store | vector_store.py:156 | root: D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\log_files
+2026-11-05 22:47:49,495 | INFO | vector_store | vector_store.py:159 | Root Directory: D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files
+2026-11-05 22:47:49,496 | DEBUG | vector_store | vector_store.py:51 | path: D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\APIDebug.log
+2026-11-05 22:47:49,510 | DEBUG | vector_store | vector_store.py:63 | log_category: of_server
+2026-11-05 22:47:49,510 | DEBUG | vector_store | vector_store.py:64 | path.name: APIDebug.log
+2026-11-05 22:47:49,510 | DEBUG | vector_store | vector_store.py:65 | path.resolve(): D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\APIDebug.log
+2026-11-05 22:47:49,510 | DEBUG | log_processing | log_processing.py:17 | Splitting APIDebug.log (chunkSize=1000, chunkOverlap=150)
+2026-11-05 22:47:49,559 | INFO | log_processing | log_processing.py:48 | Split APIDebug.log into 382 chunks
+2026-11-05 22:47:49,559 | DEBUG | vector_store | vector_store.py:72 | No.of chunks returned for D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\APIDebug.log: 382
+2026-11-05 22:47:49,559 | DEBUG | vector_store | vector_store.py:80 | file_id (16 chars) for D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\APIDebug.log: 6cc973e646605cb7
+2026-11-05 22:47:49,569 | DEBUG | vector_store | vector_store.py:40 | maxPrevVersion: None
+2026-11-05 22:47:49,569 | DEBUG | vector_store | vector_store.py:44 | nxtVersion: 1
+2026-11-05 22:47:49,570 | DEBUG | vector_store | vector_store.py:85 | currentVersion 1
+2026-11-05 22:47:49,596 | DEBUG | vector_store | vector_store.py:106 | len(ids)=382, len(metadatas)=382, len(documents)=382
+2026-11-05 22:56:38,462 | INFO | vector_store | vector_store.py:126 | Insert into collection completed successfully for APIDebug.log (version 1)
+2026-11-05 22:56:38,467 | DEBUG | lexical_store | lexical_store.py:12 | Initialising FTS5 table in D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag/log_DB_store/sqlit3LogDB.db
+2026-11-05 22:56:38,487 | DEBUG | lexical_store | lexical_store.py:50 | version fetch result: (0,)
+2026-11-05 22:56:38,488 | DEBUG | lexical_store | lexical_store.py:73 | length of rows: 382
+2026-11-05 22:56:38,499 | DEBUG | lexical_store | lexical_store.py:99 | insertCheckResult: [(382,)]
+2026-11-05 22:56:38,500 | INFO | lexical_store | lexical_store.py:102 | Inserted 382 chunks into FTS table for APIDebug.log (version 1)
+2026-11-05 22:56:38,501 | DEBUG | vector_store | vector_store.py:142 | sql_insert_result: [(382,)]
+2026-11-05 22:56:38,502 | INFO | vector_store | vector_store.py:180 | Indexed file in vector DB: APIDebug.log present in D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\APIDebug.log. Chunks returned: 382
+2026-11-05 22:56:38,502 | DEBUG | vector_store | vector_store.py:187 | Total chunks: 382
+2026-11-05 22:56:38,502 | DEBUG | vector_store | vector_store.py:51 | path: D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\Error.log
+2026-11-05 22:56:38,520 | DEBUG | vector_store | vector_store.py:63 | log_category: of_server
+2026-11-05 22:56:38,520 | DEBUG | vector_store | vector_store.py:64 | path.name: Error.log
+2026-11-05 22:56:38,520 | DEBUG | vector_store | vector_store.py:65 | path.resolve(): D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\Error.log
+2026-11-05 22:56:38,521 | DEBUG | log_processing | log_processing.py:17 | Splitting Error.log (chunkSize=1000, chunkOverlap=150)
+2026-11-05 22:56:39,071 | INFO | log_processing | log_processing.py:48 | Split Error.log into 823 chunks
+2026-11-05 22:56:39,072 | DEBUG | vector_store | vector_store.py:72 | No.of chunks returned for D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\Error.log: 823
+2026-11-05 22:56:39,072 | DEBUG | vector_store | vector_store.py:80 | file_id (16 chars) for D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\Error.log: fa8b7e574154c2f8
+2026-11-05 22:56:39,074 | DEBUG | vector_store | vector_store.py:40 | maxPrevVersion: None
+2026-11-05 22:56:39,075 | DEBUG | vector_store | vector_store.py:44 | nxtVersion: 1
+2026-11-05 22:56:39,075 | DEBUG | vector_store | vector_store.py:85 | currentVersion 1
+2026-11-05 22:56:39,196 | DEBUG | vector_store | vector_store.py:106 | len(ids)=823, len(metadatas)=823, len(documents)=823
+2026-11-05 23:29:10,935 | INFO | vector_store | vector_store.py:126 | Insert into collection completed successfully for Error.log (version 1)
+2026-11-05 23:29:10,938 | DEBUG | lexical_store | lexical_store.py:12 | Initialising FTS5 table in D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag/log_DB_store/sqlit3LogDB.db
+2026-11-05 23:29:10,941 | DEBUG | lexical_store | lexical_store.py:50 | version fetch result: (0,)
+2026-11-05 23:29:10,943 | DEBUG | lexical_store | lexical_store.py:73 | length of rows: 823
+2026-11-05 23:29:10,961 | DEBUG | lexical_store | lexical_store.py:99 | insertCheckResult: [(823,)]
+2026-11-05 23:29:10,962 | INFO | lexical_store | lexical_store.py:102 | Inserted 823 chunks into FTS table for Error.log (version 1)
+2026-11-05 23:29:10,963 | DEBUG | vector_store | vector_store.py:142 | sql_insert_result: [(823,)]
+2026-11-05 23:29:10,966 | INFO | vector_store | vector_store.py:180 | Indexed file in vector DB: Error.log present in D:\Veena\Certificate Program in AI and ML\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\Error.log. Chunks returned: 823
+2026-11-05 23:29:10,966 | DEBUG | vector_store | vector_store.py:187 | Total chunks: 1205
+2026-11-05 23:29:10,966 | INFO | vector_store | vector_store.py:191 | Total chunks: 1205, len(results): 2
+2026-11-05 23:29:10,967 | INFO | __main__ | test_log_splitting.py:20 | Results: {'D:\\Veena\\Certificate Program in AI and ML\\Certificate-Program-in-AIML-IIT-Patna\\ML Projects\\log-analysis-rag\\resources\\log_files\\of_server\\APIDebug.log': 382, 'D:\\Veena\\Certificate Program in AI and ML\\Certificate-Program-in-AIML-IIT-Patna\\ML Projects\\log-analysis-rag\\resources\\log_files\\of_server\\Error.log': 823}

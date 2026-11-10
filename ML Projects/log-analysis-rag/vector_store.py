@@ -8,6 +8,8 @@ from log_processing import logText_splitter1
 from lexical_store import insert_chunks
 from logger_config import get_logger
 
+import configparser
+
 logger = get_logger(__name__)
 
 #Setting the logger levels of the imported libs as warning.
@@ -15,12 +17,27 @@ logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
 logging.getLogger("chromadb").setLevel(logging.WARNING)
 logging.getLogger("transformers").setLevel(logging.WARNING)
 
+config = configparser.ConfigParser()
+BASE_DIR = Path(__file__).resolve().parent
+CONFIG_PATH = BASE_DIR / "config" / "ProjectConfig.ini"
+
+config.read(CONFIG_PATH)
+
+FILE_CHANGED = config.getboolean("INDEXING","file_changed",fallback=False)
+
+logger.info(f"FILE_CHANGED: {FILE_CHANGED}")
+
+EMBEDDING_MODEL = config.get("EMBEDDING","model_name",fallback="BAAI/bge-m3")
+EMBEDDING_MODEL_CHANGED=config.get("EMBEDDING","embedding_model_changed",fallback="False")
+
 """1. Create chroma persistent client - to save the embeddings on disk."""
 chromaClient = chromadb.PersistentClient(f"{Path(__file__).resolve().parent}/log_DB_store")
 logger.info("Chroma persistent client initialised")
 
+
+
 """2. Crete ambedding function."""
-embeddingFunc = SentenceTransformerEmbeddingFunction(model_name="BAAI/bge-m3")
+embeddingFunc = SentenceTransformerEmbeddingFunction(model_name=EMBEDDING_MODEL)
 logger.info("Embedding function loaded: BAAI/bge-m3")
 
 """3. Create/owerite the collection, with a pre-defined embedding function - LogsRepo."""

@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+import re
 
 from logger_config import get_logger
 
@@ -103,6 +104,57 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
     
     conn.close()
     return insertCheckResult
+
+def search_bm25(query:str, limit:int = 10):
+    """Return log chunks ranked by SQLite FTS5 BM25."""
+    terms = re.findall(r"[A-Za-z0-9]",query)
+
+    if not terms:
+        return []
+
+    if limit < 0:
+        return ValueError("Invalid value provided for limit")
+
+    match_qry = " OR ".join(f'"{term}"'for term in terms)  
+
+    with sqlite3.connect(DATABASE_PATH) as connection:
+
+        connection.row_factory = sqlite3.Row
+
+        rows = connection.execute(
+            """SELECT 
+            chunk_id,
+            file_name,
+            start_line,
+            end_line,
+            log_category,
+            text,
+            bm25(logs_ftss) AS score
+            from logs_ftss
+            WHERE logs_ftss MATCH ?
+            ORDER BY score ASC
+            LIMIT ?
+            """,
+            (match_qry,limit),
+        ).fetchall()
+
+    logger.info(f"Rows returned from bm25 search: {rows}")
+
+    results = [{
+            "chunk_id":row["chunk_id"],
+            "file_name":row["file_name"],
+            "start_line":row["start_line"],
+            "end_line":row["end_line"],
+            "log_category":row["log_category"],
+            "text":row["text"],
+            "score":row["score"]
+        } for row in rows]
+    logger.debug(f"Results of bm25 search: {results}")
+    return results
+
+
+
+
 
         
 
