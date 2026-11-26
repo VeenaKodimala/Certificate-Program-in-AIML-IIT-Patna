@@ -1,13 +1,42 @@
 import sqlite3
 from pathlib import Path
 import re
+import bm25s
 
 from logger_config import get_logger
+from vector_store import config
 
 logger = get_logger(__name__)
 
+CUSTOM_STOPWORDS = config.get("STOPWORDS","CUSTOM_STOPWORDS",fallback={"the", "a", "an","is", "are", "was", "were","of", "to", "for","with", "from", "by"})
+logger.info(f"CUSTOM_STOPWORDS: {CUSTOM_STOPWORDS}")
+
+IMP_WORDS = config.get("IMPORTANTWORDS","IMPORTANT_WORDS",fallback={"not", "no", "without","error", "failed", "failure","null", "none"})
+logger.info(f"IMP_WORDS: {IMP_WORDS}")
+
+
 DATABASE_PATH = f"{Path(__file__).resolve().parent}/log_DB_store/sqlit3LogDB.db"
 logger.debug("DATABASE_PATH: %s", DATABASE_PATH)
+
+def remove_stopwords(text,verbose=True):
+    if verbose:
+        logger.info(f"text in remove_stopwords: {text}")
+        words=text.split()
+
+        filtered_text= " ".join(
+            word for word in words
+            if word.lower() not in CUSTOM_STOPWORDS 
+            or word.lower() in IMP_WORDS)
+
+        if verbose:
+            logger.info(f"filtered_text: {filtered_text}")
+
+        return filtered_text
+
+
+
+
+
 def initialise_fts_db():
     """Create a persistant FTS5 table if does noyt exists already."""
     logger.debug("Initialising FTS5 table in %s", DATABASE_PATH)
@@ -56,6 +85,9 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
     
         for id,chunk in enumerate(chunks):
             metadata = chunk["meta_data"].copy()
+            filtered_text = remove_stopwords(chunk["text"])
+            logger.info(f"filtered_text in insert_chunks: {filtered_text}")
+
             rows.append((
                 f"{file_id}_{id}",
                 file_id,
@@ -96,8 +128,12 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
 
     insertCheckResult = conn.execute("""SELECT COUNT(*) FROM logs_ftss WHERE file_id = ? AND version = ?""",(file_id,current_version)).fetchall()
 
+    versionResult = conn.execute("""SELECT COUNT(*) FROM logs_ftss WHERE file_id = ? """,(file_id)).fetchall()    
+
     if verbose:
         logger.debug("insertCheckResult: %s", insertCheckResult)
+        logger.info(f"versionResult: {versionResult}")
+        
     if insertCheckResult:
         conn.execute("""DELETE FROM logs_ftss where file_id = ? and CAST(version AS INTEGER) < ?""",(file_id,current_version))
         logger.info("Inserted %d chunks into FTS table for %s (version %s)", len(chunks), file_name, current_version)
@@ -105,15 +141,18 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
     conn.close()
     return insertCheckResult
 
-def search_bm25(query:str, limit:int = 10):
+
+
+def search_bm25_sqlite(query:str, limit:int = 10):
     """Return log chunks ranked by SQLite FTS5 BM25."""
-    terms = re.findall(r"[A-Za-z0-9]",query)
+    terms = re.findall(r"[A-Za-z0-9]+",query)
+    logger.info(f"terms: {terms}")
 
     if not terms:
         return []
 
     if limit < 0:
-        return ValueError("Invalid value provided for limit")
+        raise ValueError("Invalid value provided for limit")
 
     match_qry = " OR ".join(f'"{term}"'for term in terms)  
 
@@ -151,6 +190,7 @@ def search_bm25(query:str, limit:int = 10):
         } for row in rows]
     logger.debug(f"Results of bm25 search: {results}")
     return results
+
 
 
 

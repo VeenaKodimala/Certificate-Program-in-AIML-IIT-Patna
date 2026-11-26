@@ -1,14 +1,25 @@
+import os
+
+os.environ["HF_HUB_DISABLE_XET"] = "1"
 import logging
 from pathlib import Path
 import hashlib
 import chromadb
 from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+import configparser
+
+config = configparser.ConfigParser()
+BASE_DIR = Path(__file__).resolve().parent
+CONFIG_PATH = BASE_DIR / "config" / "ProjectConfig.ini"
+
+config.read(CONFIG_PATH)
+
 
 from log_processing import logText_splitter1
+from lexical_store import search_bm25_sqlite 
 from lexical_store import insert_chunks
 from logger_config import get_logger
 
-import configparser
 
 logger = get_logger(__name__)
 
@@ -17,18 +28,16 @@ logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
 logging.getLogger("chromadb").setLevel(logging.WARNING)
 logging.getLogger("transformers").setLevel(logging.WARNING)
 
-config = configparser.ConfigParser()
-BASE_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = BASE_DIR / "config" / "ProjectConfig.ini"
 
-config.read(CONFIG_PATH)
 
 FILE_CHANGED = config.getboolean("INDEXING","file_changed",fallback=False)
-
 logger.info(f"FILE_CHANGED: {FILE_CHANGED}")
 
 EMBEDDING_MODEL = config.get("EMBEDDING","model_name",fallback="BAAI/bge-m3")
-EMBEDDING_MODEL_CHANGED=config.get("EMBEDDING","embedding_model_changed",fallback="False")
+logger.info(f"Embedding model loaded from config: {EMBEDDING_MODEL}")
+
+EMBEDDING_MODEL_CHANGED=config.getboolean("EMBEDDING","embedding_model_changed",fallback="False")
+logger.info(f"EMBEDDING_MODEL_CHANGED: {EMBEDDING_MODEL_CHANGED}")
 
 """1. Create chroma persistent client - to save the embeddings on disk."""
 chromaClient = chromadb.PersistentClient(f"{Path(__file__).resolve().parent}/log_DB_store")
@@ -52,6 +61,8 @@ def get_existing_version(file_id,verbose=True) -> int:
         versions = [metadata["version"] 
                     for metadata in existChunks["metadatas"]
                     if metadata["version"] is not None]
+        logger.info(f"versions of {file_id} in collection: {versions}")
+
         maxPrevVersion = max(versions) if versions else None
         if verbose:
              logger.debug("maxPrevVersion: %s", maxPrevVersion)
@@ -139,6 +150,9 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
          include=["metadatas"]
     )     
 
+    updatedVersion = get_existing_version(file_id=file_id)
+    logger(f"Current version of {file_id} after inserting updated chunks in collection: {updatedVersion}" )
+
     if len(checkChunks["ids"]) == len(ids):
          logger.info("Insert into collection completed successfully for %s (version %s)", path.name, currentVersion)
          prevVersion = currentVersion - 1
@@ -207,7 +221,14 @@ def process_All_files(
     if verbose:
          logger.info("Total chunks: %d, len(results): %d", total_chunks, len(results))
                   
-    return results     
+    return results    
+
+def callManager():
+     logger.info(f"Inside callManager:FILE_CHANGED: {FILE_CHANGED}, EMBEDDING_MODEL_CHANGED: {EMBEDDING_MODEL_CHANGED}")
+     if FILE_CHANGED or EMBEDDING_MODEL_CHANGED:
+          process_All_files(root_dir="log_files",chunk_size=1000,chunk_overlap=150,verbose=True) 
+     result=search_bm25_sqlite("nature_of_facility",10)
+     print("result:: ",result)     
 
          
 

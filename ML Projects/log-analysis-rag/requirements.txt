@@ -6,3 +6,4 @@ langchain-text-splitters
 openai
 python-dotenv
 rank-bm25
+bm25s

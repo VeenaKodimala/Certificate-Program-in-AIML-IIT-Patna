@@ -1,0 +1,16 @@
+2026-11-26 20:16:00,154 | ERROR | vector_store | vector_store.py:215 | Failed inserting chunks: E:\Veena\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\APIDebug.log :: cannot access local variable 'prevVersion' where it is not associated with a value
+Traceback (most recent call last):
+  File "e:\Veena\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\vector_store.py", line 207, in process_All_files
+    count = process_each_file(file_path=str(path),chunk_size=chunk_size,chunk_overlap=chunk_overlap)
+  File "e:\Veena\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\vector_store.py", line 154, in process_each_file
+    logger(f"Current version of {file_id} after inserting updated chunks in collection: {prevVersion}" )
+                                                                                         ^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'prevVersion' where it is not associated with a value
+2026-11-26 20:57:59,544 | ERROR | vector_store | vector_store.py:215 | Failed inserting chunks: E:\Veena\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\resources\log_files\of_server\Error.log :: cannot access local variable 'prevVersion' where it is not associated with a value
+Traceback (most recent call last):
+  File "e:\Veena\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\vector_store.py", line 207, in process_All_files
+    count = process_each_file(file_path=str(path),chunk_size=chunk_size,chunk_overlap=chunk_overlap)
+  File "e:\Veena\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\vector_store.py", line 154, in process_each_file
+    logger(f"Current version of {file_id} after inserting updated chunks in collection: {prevVersion}" )
+                                                                                         ^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'prevVersion' where it is not associated with a value

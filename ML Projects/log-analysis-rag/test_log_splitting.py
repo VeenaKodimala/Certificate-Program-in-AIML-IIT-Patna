@@ -1,5 +1,5 @@
 from log_processing import logText_splitter1
-from vector_store import process_All_files
+from vector_store import callManager
 from logger_config import get_logger
 
 logger = get_logger(__name__)
@@ -16,8 +16,8 @@ def test_log_splitter():
 
 def test_index_logFiles():
     logger.info("Running test_index_logFiles")
-    results=process_All_files(root_dir="log_files",chunk_size=1000,chunk_overlap=150,verbose=True)
-    logger.info("Results: %s", results)
+    callManager()
+    
 
 
 if __name__ == "__main__":
