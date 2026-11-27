@@ -151,7 +151,7 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
     )     
 
     updatedVersion = get_existing_version(file_id=file_id)
-    logger(f"Current version of {file_id} after inserting updated chunks in collection: {updatedVersion}" )
+    logger.info(f"Current version of {file_id} after inserting updated chunks in collection: {updatedVersion}" )
 
     if len(checkChunks["ids"]) == len(ids):
          logger.info("Insert into collection completed successfully for %s (version %s)", path.name, currentVersion)

@@ -18,10 +18,11 @@ logger.info(f"IMP_WORDS: {IMP_WORDS}")
 DATABASE_PATH = f"{Path(__file__).resolve().parent}/log_DB_store/sqlit3LogDB.db"
 logger.debug("DATABASE_PATH: %s", DATABASE_PATH)
 
-def remove_stopwords(text,verbose=True):
+def remove_stopwords(text,verbose=False):
     if verbose:
         logger.info(f"text in remove_stopwords: {text}")
         words=text.split()
+        logger.info(f"words:: {words}")
 
         filtered_text= " ".join(
             word for word in words
@@ -86,7 +87,7 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
         for id,chunk in enumerate(chunks):
             metadata = chunk["meta_data"].copy()
             filtered_text = remove_stopwords(chunk["text"])
-            logger.info(f"filtered_text in insert_chunks: {filtered_text}")
+            #logger.info(f"filtered_text in insert_chunks: {filtered_text}")
 
             rows.append((
                 f"{file_id}_{id}",
@@ -145,6 +146,8 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
 
 def search_bm25_sqlite(query:str, limit:int = 10):
     """Return log chunks ranked by SQLite FTS5 BM25."""
+    filteredQuery = remove_stopwords(query,True)
+    logger.info(f"filteredQuery from remove_stopwords: {filteredQuery}")
     terms = re.findall(r"[A-Za-z0-9]+",query)
     logger.info(f"terms: {terms}")
 

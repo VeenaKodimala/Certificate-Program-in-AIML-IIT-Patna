@@ -47,4 +47,14 @@ Why -ve slope, because the right side of the tangent line is pointing downwards,
 Why +ve slope, because the right side of the tangent line is pointing upwards, indicating that the gradient is positive. This positive gradient indicates that the new weights should be less than the current weights to move in the direction that minimizes the loss i,e to reach global minimum.
 
 **Learning Rate**: The learning rate is a hyperparameter that controls the step size at which the network's weights are updated during training. A higher learning rate can speed up training but may overshoot the optimal solution, while a lower learning rate ensures more precise updates but may slow down convergence. Choosing an appropriate learning rate is crucial for effective training of neural networks. So it is better to have a minimum learning rate that allows steady progress without causing instability in the training process.Eg: 0.001.
-     
+
+**Chain Rule**: The chain rule is a fundamental concept in calculus used to compute the derivative of a composite function. In the context of neural networks, it is used during backpropagation to calculate the gradients of the loss function with respect to each weight and bias in the network. By applying the chain rule, we can efficiently propagate the error backward through the network and update the parameters to minimize the loss.
+![alt text](image-7.png)
+![alt text](image-8.png)
+Here, Derivative of loss id dependent on O2, O2 is dependent oc O1 and O1 is dependent on w1(old weight).This chain of Distribution always starts with derivative of loss and ends with the derivative of the respective old weight, for which new weights are being calculated.
+
+![alt text](image-10.png)
+![alt text](image-11.png)
+Here, there are sum of two learning rates, because, there are two routes available.
+
+The bias updation formula is similar to the weight updation formula, where weights old and new are replaced with bias old and bias new respectively.
