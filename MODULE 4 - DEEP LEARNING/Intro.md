@@ -51,10 +51,14 @@ Why +ve slope, because the right side of the tangent line is pointing upwards, i
 **Chain Rule**: The chain rule is a fundamental concept in calculus used to compute the derivative of a composite function. In the context of neural networks, it is used during backpropagation to calculate the gradients of the loss function with respect to each weight and bias in the network. By applying the chain rule, we can efficiently propagate the error backward through the network and update the parameters to minimize the loss.
 ![alt text](image-7.png)
 ![alt text](image-8.png)
-Here, Derivative of loss id dependent on O2, O2 is dependent oc O1 and O1 is dependent on w1(old weight).This chain of Distribution always starts with derivative of loss and ends with the derivative of the respective old weight, for which new weights are being calculated.
+Here, Derivative of loss is dependent on O2, O2 is dependent on O1 and O1 is dependent on w1(old weight).This chain of Distribution always starts with derivative of loss and ends with the derivative of the respective old weight, for which new weights are being calculated.
 
 ![alt text](image-10.png)
 ![alt text](image-11.png)
 Here, there are sum of two learning rates, because, there are two routes available.
 
 The bias updation formula is similar to the weight updation formula, where weights old and new are replaced with bias old and bias new respectively.
+
+## VANISHING GRADIENT PROBLEM
+
+![alt text](image-12.png)   ![alt text](image-13.png)
