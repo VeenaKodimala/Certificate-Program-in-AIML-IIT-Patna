@@ -5,7 +5,13 @@ from logger_config import get_logger
 
 logger = get_logger(__name__)
 
-def logText_splitter1(text:str,  fileName: str,chunkSize: int=1000, chunkOverlap:int =200,verbose=True):
+def logText_splitter(text:str,  fileName: str,chunkSize: int=1000, chunkOverlap:int =200,verbose=True):
+    """Split nonempty log text into overlapping chunks with source metadata.
+
+    Indices in the returned metadata are one-based; line numbers are derived
+    from newline counts in the original text. Overlap must be positive and
+    smaller than the chunk size.
+    """
 
     if not text.strip():
         logger.error("Log file is empty: %s", fileName)
@@ -22,10 +28,14 @@ def logText_splitter1(text:str,  fileName: str,chunkSize: int=1000, chunkOverlap
     chunks=[]
 
     for doc in documents:
+        # LangChain's start_index is zero-based; expose inclusive, one-based
+        # character indices in metadata for the stored chunks.
         startIdx = doc.metadata["start_index"] + 1
         if verbose:
             logger.debug("len(doc.page_content): %s", len(doc.page_content))
         endIdx = startIdx + len(doc.page_content) - 1
+        # Account for whether the last character is itself a newline when
+        # calculating the chunk's ending line.
         startLine = text.count("\n",0,startIdx)+1
         endLine = text.count("\n",0,endIdx)
         if verbose:

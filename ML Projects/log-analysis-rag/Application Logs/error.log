@@ -52,3 +52,9 @@ Traceback (most recent call last):
     versionResult = conn.execute("""SELECT COUNT(*) FROM logs_ftss WHERE file_id = ? """,(file_id)).fetchall()
                     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 sqlite3.ProgrammingError: Incorrect number of bindings supplied. The current statement uses 1, and there are 16 supplied.
+2026-11-27 23:01:12,014 | ERROR | search_docs | search_docs.py:76 | Exception in semantic_search: list indices must be integers or slices, not str 
+Traceback (most recent call last):
+  File "e:\Veena\Certificate-Program-in-AIML-IIT-Patna\ML Projects\log-analysis-rag\src\search_docs.py", line 72, in semantic_search
+    logger.info(f"Chunk id: {chunk_id}, file name: {metadata["file_name"]}, distance from search query: {distance}")
+                                                    ~~~~~~~~^^^^^^^^^^^^^
+TypeError: list indices must be integers or slices, not str

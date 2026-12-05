@@ -1,22 +1,15 @@
 import os
 
+# Set before loading the embedding stack so Hugging Face sees the setting.
 os.environ["HF_HUB_DISABLE_XET"] = "1"
 import logging
 from pathlib import Path
 import hashlib
 import chromadb
 from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
-import configparser
 
-config = configparser.ConfigParser()
-BASE_DIR = Path(__file__).resolve().parent
-CONFIG_PATH = BASE_DIR / "config" / "ProjectConfig.ini"
-
-config.read(CONFIG_PATH)
-
-
-from log_processing import logText_splitter1
-from lexical_store import search_bm25_sqlite 
+from config_reader import config
+from log_processing import logText_splitter, logText_splitter1
 from lexical_store import insert_chunks
 from logger_config import get_logger
 
@@ -28,34 +21,26 @@ logging.getLogger("sentence_transformers").setLevel(logging.WARNING)
 logging.getLogger("chromadb").setLevel(logging.WARNING)
 logging.getLogger("transformers").setLevel(logging.WARNING)
 
-
-
-FILE_CHANGED = config.getboolean("INDEXING","file_changed",fallback=False)
-logger.info(f"FILE_CHANGED: {FILE_CHANGED}")
-
 EMBEDDING_MODEL = config.get("EMBEDDING","model_name",fallback="BAAI/bge-m3")
 logger.info(f"Embedding model loaded from config: {EMBEDDING_MODEL}")
 
-EMBEDDING_MODEL_CHANGED=config.getboolean("EMBEDDING","embedding_model_changed",fallback="False")
-logger.info(f"EMBEDDING_MODEL_CHANGED: {EMBEDDING_MODEL_CHANGED}")
-
-"""1. Create chroma persistent client - to save the embeddings on disk."""
-chromaClient = chromadb.PersistentClient(f"{Path(__file__).resolve().parent}/log_DB_store")
+# Persist the collection under the project root across runs.
+chromaClient = chromadb.PersistentClient(f"{Path(__file__).resolve().parent.parent}/log_DB_store")
 logger.info("Chroma persistent client initialised")
 
 
 
-"""2. Crete ambedding function."""
+# Chroma uses this embedding function for both stored documents and queries.
 embeddingFunc = SentenceTransformerEmbeddingFunction(model_name=EMBEDDING_MODEL)
-logger.info("Embedding function loaded: BAAI/bge-m3")
+logger.info(f"Embedding function loaded: {EMBEDDING_MODEL}")
 
-"""3. Create/owerite the collection, with a pre-defined embedding function - LogsRepo."""
+# Reuse the named collection if it already exists; new collections use cosine distance.
 collection = chromaClient.get_or_create_collection(name="LogsRepo",embedding_function=embeddingFunc,metadata={"hnsw:space":"cosine"})
 logger.info("Collection ready: LogsRepo")
 
 
 def get_existing_version(file_id,verbose=True) -> int:
-        #get the max version number from collection, for the file_id.
+        """Return the next version number based on this file's stored chunks."""
         existChunks = collection.get(where={"file_id":file_id},include=["metadatas"])
     
         versions = [metadata["version"] 
@@ -74,6 +59,11 @@ def get_existing_version(file_id,verbose=True) -> int:
         return nxtVersion
 
 def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
+    """Chunk and index one file in Chroma and SQLite; return its chunk count.
+
+    The stores are updated sequentially, not in a shared transaction. A failure
+    in the SQLite step can therefore occur after Chroma has been updated.
+    """
     path = Path(file_path)
     if verbose:
             logger.debug("path: %s", path)
@@ -82,10 +72,10 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
         logger.error("Log file not found: %s", path)
         raise FileNotFoundError(f"Log file not found: {path}")
 
-    #Read and decode the file.
+    # Replace undecodable bytes so a malformed UTF-8 sequence does not stop indexing.
     log_text = path.read_text(encoding="utf-8",errors="replace")
 
-    #Get the category of the file that is being processed.
+    # The immediate parent directory supplies the category.
     log_category = str(path.parent.name)
     if verbose:
         logger.debug("log_category: %s", log_category)
@@ -93,14 +83,13 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
         logger.debug("path.resolve(): %s", path.resolve())
 
 
-    #Chunking
-    chunks = logText_splitter1(text=log_text,fileName=str(path.name),chunkSize=chunk_size,chunkOverlap=chunk_overlap,verbose=False)
+    chunks = logText_splitter(text=log_text,fileName=str(path.name),chunkSize=chunk_size,chunkOverlap=chunk_overlap,verbose=False)
 
     if verbose:
          logger.debug("No.of chunks returned for %s: %d", file_path, len(chunks))
 
-    #Create a unique id for every log file path, so taht it can be used as a unique identifier, even if we have similar log file names in different paths.
-    #The below create a hexa decimal code for the encoded(str->bytes) file path.
+    # Hash the resolved path to distinguish files with the same name in
+    # different directories; only the first 16 hex characters are stored.
     file_id=hashlib.sha256(
         str(path.resolve()).encode("utf-8")
     ).hexdigest()
@@ -116,6 +105,8 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
     metadatas=[]
     documents=[]
 
+    # Both indexes use file_id plus the chunk's position as the chunk ID.
+    # Reindexing can therefore replace existing Chroma records with upsert.
     for id,chunk in enumerate(chunks):
          ids.append(f"{file_id}_{id}")
          documents.append(chunk["text"])
@@ -129,7 +120,6 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
 
          metadatas.append(metadata)
 
-         #Store the chunk in chroma collection.
     if verbose:
          logger.debug("len(ids)=%d, len(metadatas)=%d, len(documents)=%d", len(ids), len(metadatas), len(documents))
                     
@@ -153,6 +143,8 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
     updatedVersion = get_existing_version(file_id=file_id)
     logger.info(f"Current version of {file_id} after inserting updated chunks in collection: {updatedVersion}" )
 
+    # Only delete the immediately preceding version after the new version's
+    # stored chunk count matches. Upsert may already have replaced old IDs.
     if len(checkChunks["ids"]) == len(ids):
          logger.info("Insert into collection completed successfully for %s (version %s)", path.name, currentVersion)
          prevVersion = currentVersion - 1
@@ -182,10 +174,15 @@ def process_All_files(
         verbose=True
 
 ) -> dict:
+    """Index files recursively under resources/root_dir and return per-file counts.
+
+    Failures are logged per file so processing can continue for other files;
+    failed files are omitted from the returned mapping.
+    """
     if verbose:
          logger.debug("Path(__file__).resolve().parent: %s", Path(__file__).resolve().parent)
          logger.debug("root: %s", Path(__file__).resolve().parent / root_dir)
-    root = Path(__file__).resolve().parent /"resources"/ root_dir
+    root = Path(__file__).resolve().parent.parent /"resources"/ root_dir
     if verbose:
          logger.info("Root Directory: %s", root)
          
@@ -197,8 +194,7 @@ def process_All_files(
     total_chunks=0
     results={}
 
-    #Recursivel find every file under the root folder
-    """Using rglob to recursively fetch all the files presnt in directory and sub directories.glob stops its retrieval till the root. It will not access sub directories."""
+    # Sort recursive traversal for a deterministic processing order.
     for path in sorted(root.rglob("*")):
         if not path.is_file():
             continue
@@ -223,12 +219,10 @@ def process_All_files(
                   
     return results    
 
-def callManager():
-     logger.info(f"Inside callManager:FILE_CHANGED: {FILE_CHANGED}, EMBEDDING_MODEL_CHANGED: {EMBEDDING_MODEL_CHANGED}")
-     if FILE_CHANGED or EMBEDDING_MODEL_CHANGED:
-          process_All_files(root_dir="log_files",chunk_size=1000,chunk_overlap=150,verbose=True) 
-     result=search_bm25_sqlite("nature_of_facility",10)
-     print("result:: ",result)     
+  
+     
+
+
 
          
 

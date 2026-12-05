@@ -1,18 +1,21 @@
+"""Configure shared file handlers and provide debug-enabled project loggers."""
+
 import logging
 from pathlib import Path
 
-LOG_DIR = Path(__file__).resolve().parent/"Application Logs"
+LOG_DIR = Path(__file__).resolve().parent.parent/"Application Logs"
 
 LOG_DIR.mkdir(parents=True,exist_ok=True)
 DEBUG_LOG=LOG_DIR/"debug.log"
 ERROR_LOG=LOG_DIR/"error.log"
 
 def setup_logging():
+    """Attach the project's file handlers to the root logger once."""
     logger=logging.getLogger()
     #Root stays at WARNING so third-party libs (httpx, urllib3, huggingface_hub...) don't emit DEBUG; project loggers opt in to DEBUG in get_logger().
     logger.setLevel(logging.WARNING)
 
-    #getattr syntax: getattr(obj,parameter name,default_value if param doesn't exists)
+    # The marker prevents repeated get_logger calls from adding duplicate handlers.
     if getattr(logger,"_rag_log_configured",False):
         return
 
@@ -20,12 +23,12 @@ def setup_logging():
         "%(filename)s:%(lineno)d | %(message)s"
     )
 
-    #ALL LEVELS OF LOG - DEBIG -> THEN DEBUG + ALL ABOVE
+    # Project loggers opt into DEBUG; their records propagate to these handlers.
     debug_handler = logging.FileHandler(DEBUG_LOG,encoding="utf-8")
     debug_handler.setLevel(logging.DEBUG)
     debug_handler.setFormatter(formatter)
 
-    #Only errors have to be captured
+    # Errors also go to a separate file for quicker diagnosis.
     error_handler = logging.FileHandler(ERROR_LOG,encoding="utf-8")
     error_handler.setLevel(logging.ERROR)
     error_handler.setFormatter(formatter)
@@ -41,6 +44,7 @@ def setup_logging():
     logger._rag_log_configured = True
 
 def get_logger(name:str) -> logging.Logger:
+    """Return a project logger that emits DEBUG and higher to root handlers."""
     setup_logging()
     logger = logging.getLogger(name=name)
     logger.setLevel(logging.DEBUG)
