@@ -13,15 +13,12 @@ logger.info(f"FILE_CHANGED: {FILE_CHANGED}")
 EMBEDDING_MODEL_CHANGED=config.getboolean("EMBEDDING","embedding_model_changed",fallback="False")
 logger.info(f"EMBEDDING_MODEL_CHANGED: {EMBEDDING_MODEL_CHANGED}")
 
-def callManager():
+def callManager(query):
+     logger.info(f"Search query: {query}")
      """Reindex when configured, then combine lexical and semantic rankings."""
      logger.info(f"Inside callManager:FILE_CHANGED: {FILE_CHANGED}, EMBEDDING_MODEL_CHANGED: {EMBEDDING_MODEL_CHANGED}")
      if FILE_CHANGED or EMBEDDING_MODEL_CHANGED:
-          process_All_files(root_dir="log_files",chunk_size=1000,chunk_overlap=150,verbose=False) 
-
-     query=input("Question:: ").strip()
-     logger.info(f"Search query: {query}")
-
+          process_All_files(root_dir="log_files",chunk_size=1000,chunk_overlap=150,verbose=False)
 
      bm25_result=search_bm25_sqlite(query,50,False)
      logger.info(f"chunks from bm25 search:: \n{bm25_result}")   
@@ -46,6 +43,8 @@ def callManager():
 
      llm_answer = generate_answer(query,rerank_results,True)
      logger.info(f"llm_answer: {llm_answer}")
+
+     return llm_answer
 
 
 if __name__ == "__main__":

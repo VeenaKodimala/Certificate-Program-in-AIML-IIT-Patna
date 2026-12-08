@@ -51,7 +51,7 @@ def build_citation(answer,chunks,verbose=True):
     for n in used:
         if 1 <= n <= len(chunks):
             c = chunks[n-1]
-            lines.append(f"\** Citation: [{n}] {c['file_name']}, lines {c['start_line']}-{c['end_line']} **/")
+            lines.append(f"Citation: [{n}] {c['file_name']}, lines {c['start_line']}-{c['end_line']}")
     if verbose:
             logger.info(f"lines: {lines}")        
     return lines        
