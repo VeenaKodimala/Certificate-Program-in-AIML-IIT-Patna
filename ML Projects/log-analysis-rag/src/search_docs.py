@@ -1,3 +1,4 @@
+import hashlib
 import sqlite3
 import re
 
@@ -8,6 +9,33 @@ from lexical_store import DATABASE_PATH
 from vector_store import collection
 
 logger=get_logger(__name__)
+
+def dedupe_chunks(results,verbose=True):
+    '''To eliminate chunks with duplicate data, even though they are diff chunks.'''
+    if verbose:
+        logger.info(f"Inside dedupe_chunks: LENGTH OF RESULT: {len(results)}")
+    seen={}
+    kept=[]
+
+    for item in results:
+        message = " ".join(item["text"].split())
+        message = re.sub(r"\d+","#", message)
+
+        key = hashlib.sha256(message.encode("utf-8")).hexdigest()
+
+        if verbose:
+            logger.info(f"message:::: {message} --------- key::: {key}")
+
+        if key in seen:
+            seen[key]["occurances"] += 1
+        else:
+            item["occurances"] = 1
+            seen[key] = {"occurances":1}
+            kept.append(item)
+    if verbose:
+        logger.info(f"SEEN CHUNKS: {seen}")
+        logger.info(f"LENGTH OF KEPT CHUNKS: {len(kept)}")
+    return kept
 
 def search_bm25_sqlite(query:str, limit:int = 10,verbose=True):
     """Return log chunks ranked by SQLite FTS5 BM25.
@@ -115,7 +143,7 @@ def semantic_search(search_query,limit=5,verbose=True):
                 # The collection returns one nested result list per query.
                 for chunk_id,distance,mdata in zip(vector_results["ids"][0],vector_results["distances"][0],vector_results["metadatas"][0]):
                     logger.info(f"Chunk id: {chunk_id}, file name: {mdata["file_name"]}, distance from search query: {distance}")
-        formatted_vector_results=format_semantic_results(vector_results)                                         
+        formatted_vector_results=format_semantic_results(vector_results,verbose)                                         
         return formatted_vector_results
     except Exception as e:
         logger.exception("Exception in semantic_search: %s ", e)
@@ -148,6 +176,8 @@ def apply_rrf(semantic_results,bm25_results,k=60,limit=10,verbose=True):
     # Copy each retained result and attach its fused score without mutating the
     # original result dictionaries.
     return [{**chunks[cid], "rrf_score": scores[cid]} for cid in sorted_rank_chunks] 
+
+
 
 
 

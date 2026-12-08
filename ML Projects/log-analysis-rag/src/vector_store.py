@@ -9,7 +9,7 @@ import chromadb
 from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
 
 from config_reader import config
-from log_processing import logText_splitter, logText_splitter1
+from log_processing import logText_splitter
 from lexical_store import insert_chunks
 from logger_config import get_logger
 
@@ -160,9 +160,9 @@ def process_each_file(file_path,chunk_size,chunk_overlap,verbose=True):
     else:
          logger.warning("Chunk count mismatch for %s: expected %d, found %d. Previous version retained.", path.name, len(ids), len(checkChunks["ids"]))
 
-    sql_insert_result=insert_chunks(file_id=file_id,file_name=path.name,file_path=file_path,log_category=log_category,chunks=chunks,verbose=True)
+    sql_insert_result,sql_updated_version=insert_chunks(file_id=file_id,file_name=path.name,file_path=file_path,log_category=log_category,chunks=chunks,verbose=True)
     if verbose:
-         logger.debug("sql_insert_result: %s", sql_insert_result)
+         logger.debug(f"sql_updated_version: {sql_updated_version}, sql_insert_result: {sql_insert_result}")
              
     return len(chunks)     
 

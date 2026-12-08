@@ -141,7 +141,7 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
 
     insertCheckResult = conn.execute("""SELECT COUNT(*) FROM logs_ftss WHERE file_id = ? AND version = ?""",(file_id,current_version)).fetchall()
 
-    versionResult = conn.execute("""SELECT COUNT(*) FROM logs_ftss WHERE file_id = ? """,(file_id)).fetchall()    
+    versionResult = conn.execute("""SELECT version FROM logs_ftss WHERE file_id = ? """,(file_id)).fetchall()    
 
     if verbose:
         logger.debug("insertCheckResult: %s", insertCheckResult)
@@ -155,7 +155,7 @@ def insert_chunks(file_id,file_name,file_path,log_category,chunks,verbose=True):
         logger.info("Inserted %d chunks into FTS table for %s (version %s)", len(chunks), file_name, current_version)
     
     conn.close()
-    return insertCheckResult
+    return insertCheckResult,versionResult
 
 
 
